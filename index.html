@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل بنزرت | Guide de Bizerte</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--primary:#0066cc;--primary-dark:#004d99;--bg:#f8f9fa;--text:#1a1a1a;--text-light:#666;--border:#e0e0e0;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:80px}
+.app-header{position:fixed;top:0;left:0;right:0;height:60px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.logo{font-size:1.2rem;font-weight:700}
+.lang-selector{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);padding:6px 10px;border-radius:6px;font-size:0.85rem}
+.app-content{margin-top:70px;padding:16px;max-width:800px;margin-left:auto;margin-right:auto}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:white;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;font-size:0.75rem;color:var(--text-light);padding:8px 0;cursor:pointer;background:none;border:none}
+.nav-item.active{color:var(--primary);font-weight:700}
+.nav-icon{font-size:1.5rem;margin-bottom:2px}
+.card{background:white;border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,0.06);padding:16px;margin-bottom:12px}
+.card-title{font-size:1.1rem;font-weight:700;margin-bottom:6px;color:var(--primary)}
+.card-desc{color:var(--text-light);font-size:0.9rem;margin-bottom:8px}
+.card-meta{display:flex;gap:12px;font-size:0.8rem;color:var(--text-light);flex-wrap:wrap}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;padding:30px 20px;border-radius:var(--radius);margin-bottom:20px;text-align:center}
+.hero h2{font-size:1.5rem;margin-bottom:8px}
+.hero p{opacity:0.95}
+.loader{text-align:center;padding:40px;color:var(--text-light)}
+.section-title{font-size:1.2rem;font-weight:700;margin:24px 0 14px;padding-right:12px;border-right:4px solid var(--primary)}
+.badge{display:inline-block;background:#e6f0fa;color:var(--primary);padding:3px 10px;border-radius:12px;font-size:0.75rem}
+.phone-link{color:var(--primary);text-decoration:none}
+</style>
+</head>
+<body>
+<header class="app-header">
+<h1 class="logo">🌊 <span id="appName">دليل بنزرت</span></h1>
+<select class="lang-selector" id="langSelector">
+<option value="ar">العربية</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</header>
+<main id="appContent" class="app-content"><div class="loader">جاري التحميل...</div></main>
+<nav class="bottom-nav">
+<button class="nav-item active" onclick="showPage('home',this)"><span class="nav-icon">🏠</span><span data-i18n="home">الرئيسية</span></button>
+<button class="nav-item" onclick="showPage('places',this)"><span class="nav-icon">📍</span><span data-i18n="places">الأماكن</span></button>
+<button class="nav-item" onclick="showPage('businesses',this)"><span class="nav-icon">🏪</span><span data-i18n="businesses">المؤسسات</span></button>
+<button class="nav-item" onclick="showPage('services',this)"><span class="nav-icon">🌤️</span><span data-i18n="services">الخدمات</span></button>
+</nav>
+<script>
+const SUPABASE_URL='https://oikfkjzmtwpvspqzxrzg.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_EIO_2YrO3G09_SpZtq7z8g_p5vTHa59';
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let currentLang='ar',currentPage='home';
+const translations={
+ar:{appName:"دليل بنزرت",home:"الرئيسية",places:"الأماكن",businesses:"المؤسسات",services:"الخدمات",hero_title:"باش نكتشفو مع بعضنا...",hero_sub:"جمال ما يوفاش - دليلك الشامل لولاية بنزرت",featured_places:"أماكن مميزة",featured_businesses:"مؤسسات مميزة",loading:"جاري التحميل...",no_data:"لا توجد بيانات",weather:"الطقس في بنزرت",map:"خريطة"},
+fr:{appName:"Guide de Bizerte",home:"Accueil",places:"Lieux",businesses:"Entreprises",services:"Services",hero_title:"Découvrons ensemble...",hero_sub:"La beauté de Bizerte",featured_places:"Lieux remarquables",featured_businesses:"Entreprises",loading:"Chargement...",no_data:"Aucune donnée",weather:"Météo à Bizerte",map:"Carte"},
+en:{appName:"Guide of Bizerte",home:"Home",places:"Places",businesses:"Businesses",services:"Services",hero_title:"Let's discover...",hero_sub:"The beauty of Bizerte",featured_places:"Featured Places",featured_businesses:"Featured Businesses",loading:"Loading...",no_data:"No data",weather:"Weather in Bizerte",map:"Map"}
+};
+const catTrans={ar:{beaches:"شواطئ",historical:"تاريخي",restaurants:"مطاعم",hotels:"فنادق"},fr:{beaches:"Plages",historical:"Historique",restaurants:"Restaurants",hotels:"Hôtels"},en:{beaches:"Beaches",historical:"Historical",restaurants:"Restaurants",hotels:"Hotels"}};
+function t(k){return translations[currentLang]?.[k]||k}
+function tc(c){return catTrans[currentLang]?.[c]||c}
+function applyTranslations(){
+document.documentElement.lang=currentLang;
+document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
+document.getElementById('appName').textContent=t('appName');
+document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.getAttribute('data-i18n')));
+}
+async function loadPlaces(l=5){const{data,error}=await supabase.from('places').select('*').eq('status','approved').limit(l);return error?[]:data||[]}
+async function loadBusinesses(l=5){const{data,error}=await supabase.from('businesses').select('*').eq('status','approved').limit(l);return error?[]:data||[]}
+async function renderHome(){
+const c=document.getElementById('appContent');
+c.innerHTML=`<div class="loader">${t('loading')}</div>`;
+const[p,b]=await Promise.all([loadPlaces(5),loadBusinesses(5)]);
+let h=`<div class="hero"><h2>${t('hero_title')}</h2><p>${t('hero_sub')}</p></div>`;
+if(p.length){h+=`<h3 class="section-title">${t('featured_places')}</h3>`;p.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span><span class="badge">${tc(x.category)}</span></div></div>`)}
+if(b.length){h+=`<h3 class="section-title">${t('featured_businesses')}</h3>`;b.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span>${x.phone?`<a href="tel:${x.phone}" class="phone-link">📞 ${x.phone}</a>`:''}<span class="badge">${tc(x.category)}</span></div></div>`)}
+if(!p.length&&!b.length)h+=`<div class="loader">${t('no_data')}</div>`;
+c.innerHTML=h;
+}
+async function renderPlaces(){
+const c=document.getElementById('appContent');
+c.innerHTML=`<div class="loader">${t('loading')}</div>`;
+const p=await loadPlaces(50);
+let h=`<h3 class="section-title">${t('places')}</h3>`;
+if(!p.length)h+=`<div class="loader">${t('no_data')}</div>`;
+else p.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span><span class="badge">${tc(x.category)}</span>${x.latitude?`<a href="https://maps.google.com/?q=${x.latitude},${x.longitude}" target="_blank" class="phone-link">🗺️ ${t('map')}</a>`:''}</div></div>`);
+c.innerHTML=h;
+}
+async function renderBusinesses(){
+const c=document.getElementById('appContent');
+c.innerHTML=`<div class="loader">${t('loading')}</div>`;
+const b=await loadBusinesses(50);
+let h=`<h3 class="section-title">${t('businesses')}</h3>`;
+if(!b.length)h+=`<div class="loader">${t('no_data')}</div>`;
+else b.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span>${x.phone?`<a href="tel:${x.phone}" class="phone-link">📞 ${x.phone}</a>`:''}<span class="badge">${tc(x.category)}</span></div></div>`);
+c.innerHTML=h;
+}
+async function renderServices(){
+const c=document.getElementById('appContent');
+c.innerHTML=`<div class="loader">${t('loading')}</div>`;
+let w='--°C';
+try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.28&longitude=9.87&current_weather=true');const d=await r.json();w=Math.round(d.current_weather.temperature)+'°C'}catch(e){}
+c.innerHTML=`<h3 class="section-title">${t('services')}</h3><div class="card" style="text-align:center"><div style="font-size:3rem">🌤️</div><h3 style="margin:10px 0">${t('weather')}</h3><div style="font-size:2rem;font-weight:700;color:var(--primary)">${w}</div></div><div class="card"><h3 style="margin-bottom:10px">🌊 ولاية بنزرت</h3><p style="color:var(--text-light)">ولاية ساحلية في شمال تونس، تتميز بشواطئها الجميلة وتاريخها العريق.</p></div>`;
+}
+function showPage(page,btn){
+currentPage=page;
+document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+if(btn)btn.classList.add('active');
+if(page==='home')renderHome();
+else if(page==='places')renderPlaces();
+else if(page==='businesses')renderBusinesses();
+else if(page==='services')renderServices();
+}
+document.getElementById('langSelector').addEventListener('change',(e)=>{currentLang=e.target.value;applyTranslations();showPage(currentPage,document.querySelector('.nav-item.active'))});
+applyTranslations();
+renderHome();
+</script>
+</body>
+</html>
