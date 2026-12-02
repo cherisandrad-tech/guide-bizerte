@@ -5,114 +5,303 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>دليل بنزرت | Guide de Bizerte</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--primary:#0066cc;--primary-dark:#004d99;--bg:#f8f9fa;--text:#1a1a1a;--text-light:#666;--border:#e0e0e0;--radius:12px}
-*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--primary:#0066cc;
+--primary-dark:#004d99;
+--bg:#f8f9fa;
+--text:#1a1a1a;
+--text-light:#666;
+--border:#e0e0e0;
+--radius:12px;
+--shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:80px}
-.app-header{position:fixed;top:0;left:0;right:0;height:60px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
-.logo{font-size:1.2rem;font-weight:700}
-.lang-selector{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);padding:6px 10px;border-radius:6px;font-size:0.85rem}
+.app-header{position:fixed;top:0;left:0;right:0;height:60px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.logo{font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo i{font-size:1.4rem}
+.lang-selector{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);padding:6px 10px;border-radius:6px;font-size:0.85rem;font-family:'Cairo',sans-serif;cursor:pointer}
+.lang-selector option{background:var(--primary);color:white}
 .app-content{margin-top:70px;padding:16px;max-width:800px;margin-left:auto;margin-right:auto}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:white;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:100}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;font-size:0.75rem;color:var(--text-light);padding:8px 0;cursor:pointer;background:none;border:none}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:white;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,0.05)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;font-size:0.75rem;color:var(--text-light);padding:8px 0;cursor:pointer;background:none;border:none;transition:all 0.3s ease}
 .nav-item.active{color:var(--primary);font-weight:700}
-.nav-icon{font-size:1.5rem;margin-bottom:2px}
-.card{background:white;border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,0.06);padding:16px;margin-bottom:12px}
+.nav-item.active .nav-icon{transform:scale(1.25);color:var(--primary)}
+.nav-icon{font-size:1.4rem;margin-bottom:2px;transition:all 0.3s ease}
+.nav-item:active .nav-icon{transform:scale(0.9)}
+.card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px;transition:transform 0.2s}
+.card:active{transform:scale(0.98)}
 .card-title{font-size:1.1rem;font-weight:700;margin-bottom:6px;color:var(--primary)}
 .card-desc{color:var(--text-light);font-size:0.9rem;margin-bottom:8px}
-.card-meta{display:flex;gap:12px;font-size:0.8rem;color:var(--text-light);flex-wrap:wrap}
-.hero{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;padding:30px 20px;border-radius:var(--radius);margin-bottom:20px;text-align:center}
+.card-meta{display:flex;gap:12px;font-size:0.8rem;color:var(--text-light);flex-wrap:wrap;align-items:center}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;padding:30px 20px;border-radius:var(--radius);margin-bottom:20px;text-align:center;box-shadow:0 4px 12px rgba(0,102,204,0.2)}
 .hero h2{font-size:1.5rem;margin-bottom:8px}
 .hero p{opacity:0.95}
 .loader{text-align:center;padding:40px;color:var(--text-light)}
+.loader i{font-size:2rem;color:var(--primary);animation:spin 1s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.4s ease}
 .section-title{font-size:1.2rem;font-weight:700;margin:24px 0 14px;padding-right:12px;border-right:4px solid var(--primary)}
-.badge{display:inline-block;background:#e6f0fa;color:var(--primary);padding:3px 10px;border-radius:12px;font-size:0.75rem}
-.phone-link{color:var(--primary);text-decoration:none}
+.badge{display:inline-block;background:#e6f0fa;color:var(--primary);padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:600}
+.phone-link{color:var(--primary);text-decoration:none;font-weight:600}
+.empty{text-align:center;padding:40px 20px;color:var(--text-light)}
+.empty i{font-size:3rem;margin-bottom:10px;color:var(--primary)}
 </style>
 </head>
 <body>
 <header class="app-header">
-<h1 class="logo">🌊 <span id="appName">دليل بنزرت</span></h1>
+<h1 class="logo"><i class="fas fa-water"></i> <span id="appName">دليل بنزرت</span></h1>
 <select class="lang-selector" id="langSelector">
 <option value="ar">العربية</option>
 <option value="fr">Français</option>
 <option value="en">English</option>
 </select>
 </header>
-<main id="appContent" class="app-content"><div class="loader">جاري التحميل...</div></main>
+<main id="appContent" class="app-content">
+<div class="loader"><i class="fas fa-spinner"></i></div>
+</main>
 <nav class="bottom-nav">
-<button class="nav-item active" onclick="showPage('home',this)"><span class="nav-icon">🏠</span><span data-i18n="home">الرئيسية</span></button>
-<button class="nav-item" onclick="showPage('places',this)"><span class="nav-icon">📍</span><span data-i18n="places">الأماكن</span></button>
-<button class="nav-item" onclick="showPage('businesses',this)"><span class="nav-icon">🏪</span><span data-i18n="businesses">المؤسسات</span></button>
-<button class="nav-item" onclick="showPage('services',this)"><span class="nav-icon">🌤️</span><span data-i18n="services">الخدمات</span></button>
+<button class="nav-item active" data-page="home">
+<i class="nav-icon fas fa-home"></i>
+<span class="nav-label" data-i18n="home">الرئيسية</span>
+</button>
+<button class="nav-item" data-page="places">
+<i class="nav-icon fas fa-map-marker-alt"></i>
+<span class="nav-label" data-i18n="places">الأماكن</span>
+</button>
+<button class="nav-item" data-page="businesses">
+<i class="nav-icon fas fa-store"></i>
+<span class="nav-label" data-i18n="businesses">المؤسسات</span>
+</button>
+<button class="nav-item" data-page="services">
+<i class="nav-icon fas fa-cloud-sun"></i>
+<span class="nav-label" data-i18n="services">الخدمات</span>
+</button>
 </nav>
 <script>
 const SUPABASE_URL='https://oikfkjzmtwpvspqzxrzg.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_EIO_2YrO3G09_SpZtq7z8g_p5vTHa59';
 const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let currentLang='ar',currentPage='home';
+let currentLang='ar';
+let currentPage='home';
+
 const translations={
-ar:{appName:"دليل بنزرت",home:"الرئيسية",places:"الأماكن",businesses:"المؤسسات",services:"الخدمات",hero_title:"باش نكتشفو مع بعضنا...",hero_sub:"جمال ما يوفاش - دليلك الشامل لولاية بنزرت",featured_places:"أماكن مميزة",featured_businesses:"مؤسسات مميزة",loading:"جاري التحميل...",no_data:"لا توجد بيانات",weather:"الطقس في بنزرت",map:"خريطة"},
-fr:{appName:"Guide de Bizerte",home:"Accueil",places:"Lieux",businesses:"Entreprises",services:"Services",hero_title:"Découvrons ensemble...",hero_sub:"La beauté de Bizerte",featured_places:"Lieux remarquables",featured_businesses:"Entreprises",loading:"Chargement...",no_data:"Aucune donnée",weather:"Météo à Bizerte",map:"Carte"},
-en:{appName:"Guide of Bizerte",home:"Home",places:"Places",businesses:"Businesses",services:"Services",hero_title:"Let's discover...",hero_sub:"The beauty of Bizerte",featured_places:"Featured Places",featured_businesses:"Featured Businesses",loading:"Loading...",no_data:"No data",weather:"Weather in Bizerte",map:"Map"}
+ar:{
+appName:"دليل بنزرت",
+home:"الرئيسية",places:"الأماكن",businesses:"المؤسسات",services:"الخدمات",
+hero_title:"باش نكتشفو مع بعضنا...",
+hero_sub:"جمال ما يوفاش - دليلك الشامل لولاية بنزرت",
+featured_places:"أماكن مميزة",featured_businesses:"مؤسسات مميزة",
+loading:"جاري التحميل...",no_data:"لا توجد بيانات",
+weather:"الطقس في بنزرت",map:"خريطة",
+region:"بنزرت",general:"عام",
+beaches:"شواطئ",historical:"تاريخي",forests:"غابات",nature:"طبيعة",
+restaurants:"مطاعم",artisans:"حرف",hotels:"فنادق",cafes:"مقاهي",markets:"أسواق",
+about_bizerte:"ولاية بنزرت",
+about_desc:"ولاية ساحلية في شمال تونس، تتميز بشواطئها الجميلة وتاريخها العريق."
+},
+fr:{
+appName:"Guide de Bizerte",
+home:"Accueil",places:"Lieux",businesses:"Entreprises",services:"Services",
+hero_title:"Découvrons ensemble...",
+hero_sub:"La beauté de Bizerte - Votre guide complet",
+featured_places:"Lieux remarquables",featured_businesses:"Entreprises",
+loading:"Chargement...",no_data:"Aucune donnée",
+weather:"Météo à Bizerte",map:"Carte",
+region:"Bizerte",general:"Général",
+beaches:"Plages",historical:"Historique",forests:"Forêts",nature:"Nature",
+restaurants:"Restaurants",artisans:"Artisans",hotels:"Hôtels",cafes:"Cafés",markets:"Marchés",
+about_bizerte:"Wilaya de Bizerte",
+about_desc:"Région côtière du nord de la Tunisie, connue pour ses belles plages et son histoire riche."
+},
+en:{
+appName:"Guide of Bizerte",
+home:"Home",places:"Places",businesses:"Businesses",services:"Services",
+hero_title:"Let's discover together...",
+hero_sub:"The beauty of Bizerte - Your complete guide",
+featured_places:"Featured Places",featured_businesses:"Featured Businesses",
+loading:"Loading...",no_data:"No data",
+weather:"Weather in Bizerte",map:"Map",
+region:"Bizerte",general:"General",
+beaches:"Beaches",historical:"Historical",forests:"Forests",nature:"Nature",
+restaurants:"Restaurants",artisans:"Artisans",hotels:"Hotels",cafes:"Cafes",markets:"Markets",
+about_bizerte:"Bizerte Governorate",
+about_desc:"A coastal region in northern Tunisia, known for its beautiful beaches and rich history."
+}
 };
-const catTrans={ar:{beaches:"شواطئ",historical:"تاريخي",restaurants:"مطاعم",hotels:"فنادق"},fr:{beaches:"Plages",historical:"Historique",restaurants:"Restaurants",hotels:"Hôtels"},en:{beaches:"Beaches",historical:"Historical",restaurants:"Restaurants",hotels:"Hotels"}};
-function t(k){return translations[currentLang]?.[k]||k}
-function tc(c){return catTrans[currentLang]?.[c]||c}
+
+function t(key){
+return translations[currentLang]&&translations[currentLang][key]?translations[currentLang][key]:key;
+}
+
+function tc(category){
+return translations[currentLang]&&translations[currentLang][category]?translations[currentLang][category]:category;
+}
+
 function applyTranslations(){
 document.documentElement.lang=currentLang;
 document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
 document.getElementById('appName').textContent=t('appName');
-document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.getAttribute('data-i18n')));
+const labels=document.querySelectorAll('[data-i18n]');
+labels.forEach(function(el){
+const key=el.getAttribute('data-i18n');
+el.textContent=t(key);
+});
 }
-async function loadPlaces(l=5){const{data,error}=await supabase.from('places').select('*').eq('status','approved').limit(l);return error?[]:data||[]}
-async function loadBusinesses(l=5){const{data,error}=await supabase.from('businesses').select('*').eq('status','approved').limit(l);return error?[]:data||[]}
+
+async function loadPlaces(limit){
+try{
+const result=await supabase.from('places').select('*').eq('status','approved').limit(limit||5);
+return result.error?[]:(result.data||[]);
+}catch(e){
+console.error('Error loading places:',e);
+return[];
+}
+}
+
+async function loadBusinesses(limit){
+try{
+const result=await supabase.from('businesses').select('*').eq('status','approved').limit(limit||5);
+return result.error?[]:(result.data||[]);
+}catch(e){
+console.error('Error loading businesses:',e);
+return[];
+}
+}
+
+function showLoader(){
+const content=document.getElementById('appContent');
+content.innerHTML='<div class="loader"><i class="fas fa-spinner"></i></div>';
+return content;
+}
+
 async function renderHome(){
-const c=document.getElementById('appContent');
-c.innerHTML=`<div class="loader">${t('loading')}</div>`;
-const[p,b]=await Promise.all([loadPlaces(5),loadBusinesses(5)]);
-let h=`<div class="hero"><h2>${t('hero_title')}</h2><p>${t('hero_sub')}</p></div>`;
-if(p.length){h+=`<h3 class="section-title">${t('featured_places')}</h3>`;p.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span><span class="badge">${tc(x.category)}</span></div></div>`)}
-if(b.length){h+=`<h3 class="section-title">${t('featured_businesses')}</h3>`;b.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span>${x.phone?`<a href="tel:${x.phone}" class="phone-link">📞 ${x.phone}</a>`:''}<span class="badge">${tc(x.category)}</span></div></div>`)}
-if(!p.length&&!b.length)h+=`<div class="loader">${t('no_data')}</div>`;
-c.innerHTML=h;
+const content=showLoader();
+const places=await loadPlaces(5);
+const businesses=await loadBusinesses(5);
+let html='<div class="hero fade-in"><h2>'+t('hero_title')+'</h2><p>'+t('hero_sub')+'</p></div>';
+if(places.length>0){
+html+='<h3 class="section-title">'+t('featured_places')+'</h3>';
+places.forEach(function(p){
+html+='<div class="card fade-in"><div class="card-title">'+(p.name||'')+'</div>';
+html+='<div class="card-desc">'+(p.description||'')+'</div>';
+html+='<div class="card-meta"><span><i class="fas fa-map-pin"></i> '+(p.region||t('region'))+'</span>';
+html+='<span class="badge">'+tc(p.category)+'</span></div></div>';
+});
 }
+if(businesses.length>0){
+html+='<h3 class="section-title">'+t('featured_businesses')+'</h3>';
+businesses.forEach(function(b){
+html+='<div class="card fade-in"><div class="card-title">'+(b.name||'')+'</div>';
+html+='<div class="card-desc">'+(b.description||'')+'</div>';
+html+='<div class="card-meta"><span><i class="fas fa-map-pin"></i> '+(b.region||t('region'))+'</span>';
+if(b.phone){html+='<a href="tel:'+b.phone+'" class="phone-link"><i class="fas fa-phone"></i> '+b.phone+'</a>';}
+html+='<span class="badge">'+tc(b.category)+'</span></div></div>';
+});
+}
+if(places.length===0&&businesses.length===0){
+html+='<div class="empty fade-in"><i class="fas fa-inbox"></i><p>'+t('no_data')+'</p></div>';
+}
+content.innerHTML=html;
+}
+
 async function renderPlaces(){
-const c=document.getElementById('appContent');
-c.innerHTML=`<div class="loader">${t('loading')}</div>`;
-const p=await loadPlaces(50);
-let h=`<h3 class="section-title">${t('places')}</h3>`;
-if(!p.length)h+=`<div class="loader">${t('no_data')}</div>`;
-else p.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span><span class="badge">${tc(x.category)}</span>${x.latitude?`<a href="https://maps.google.com/?q=${x.latitude},${x.longitude}" target="_blank" class="phone-link">🗺️ ${t('map')}</a>`:''}</div></div>`);
-c.innerHTML=h;
+const content=showLoader();
+const places=await loadPlaces(50);
+let html='<h3 class="section-title">'+t('places')+'</h3>';
+if(places.length===0){
+html+='<div class="empty fade-in"><i class="fas fa-map-marked-alt"></i><p>'+t('no_data')+'</p></div>';
+}else{
+places.forEach(function(p){
+html+='<div class="card fade-in"><div class="card-title">'+(p.name||'')+'</div>';
+html+='<div class="card-desc">'+(p.description||'')+'</div>';
+html+='<div class="card-meta"><span><i class="fas fa-map-pin"></i> '+(p.region||t('region'))+'</span>';
+html+='<span class="badge">'+tc(p.category)+'</span>';
+if(p.latitude&&p.longitude){
+html+='<a href="https://maps.google.com/?q='+p.latitude+','+p.longitude+'" target="_blank" class="phone-link"><i class="fas fa-map"></i> '+t('map')+'</a>';
 }
+html+='</div></div>';
+});
+}
+content.innerHTML=html;
+}
+
 async function renderBusinesses(){
-const c=document.getElementById('appContent');
-c.innerHTML=`<div class="loader">${t('loading')}</div>`;
-const b=await loadBusinesses(50);
-let h=`<h3 class="section-title">${t('businesses')}</h3>`;
-if(!b.length)h+=`<div class="loader">${t('no_data')}</div>`;
-else b.forEach(x=>h+=`<div class="card"><div class="card-title">${x.name}</div><div class="card-desc">${x.description||''}</div><div class="card-meta"><span>📍 ${x.region||'بنزرت'}</span>${x.phone?`<a href="tel:${x.phone}" class="phone-link">📞 ${x.phone}</a>`:''}<span class="badge">${tc(x.category)}</span></div></div>`);
-c.innerHTML=h;
+const content=showLoader();
+const businesses=await loadBusinesses(50);
+let html='<h3 class="section-title">'+t('businesses')+'</h3>';
+if(businesses.length===0){
+html+='<div class="empty fade-in"><i class="fas fa-store-slash"></i><p>'+t('no_data')+'</p></div>';
+}else{
+businesses.forEach(function(b){
+html+='<div class="card fade-in"><div class="card-title">'+(b.name||'')+'</div>';
+html+='<div class="card-desc">'+(b.description||'')+'</div>';
+html+='<div class="card-meta"><span><i class="fas fa-map-pin"></i> '+(b.region||t('region'))+'</span>';
+if(b.phone){html+='<a href="tel:'+b.phone+'" class="phone-link"><i class="fas fa-phone"></i> '+b.phone+'</a>';}
+html+='<span class="badge">'+tc(b.category)+'</span></div></div>';
+});
 }
+content.innerHTML=html;
+}
+
 async function renderServices(){
-const c=document.getElementById('appContent');
-c.innerHTML=`<div class="loader">${t('loading')}</div>`;
-let w='--°C';
-try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.28&longitude=9.87&current_weather=true');const d=await r.json();w=Math.round(d.current_weather.temperature)+'°C'}catch(e){}
-c.innerHTML=`<h3 class="section-title">${t('services')}</h3><div class="card" style="text-align:center"><div style="font-size:3rem">🌤️</div><h3 style="margin:10px 0">${t('weather')}</h3><div style="font-size:2rem;font-weight:700;color:var(--primary)">${w}</div></div><div class="card"><h3 style="margin-bottom:10px">🌊 ولاية بنزرت</h3><p style="color:var(--text-light)">ولاية ساحلية في شمال تونس، تتميز بشواطئها الجميلة وتاريخها العريق.</p></div>`;
+const content=showLoader();
+let weather='--°C';
+try{
+const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.28&longitude=9.87&current_weather=true');
+const data=await response.json();
+if(data&&data.current_weather){
+weather=Math.round(data.current_weather.temperature)+'°C';
 }
-function showPage(page,btn){
+}catch(e){
+console.error('Weather error:',e);
+}
+let html='<h3 class="section-title">'+t('services')+'</h3>';
+html+='<div class="card fade-in" style="text-align:center">';
+html+='<i class="fas fa-cloud-sun" style="font-size:3rem;color:var(--primary);margin-bottom:10px"></i>';
+html+='<h3 style="margin:10px 0">'+t('weather')+'</h3>';
+html+='<div style="font-size:2rem;font-weight:700;color:var(--primary)">'+weather+'</div>';
+html+='</div>';
+html+='<div class="card fade-in"><h3 style="margin-bottom:10px"><i class="fas fa-water"></i> '+t('about_bizerte')+'</h3>';
+html+='<p style="color:var(--text-light);line-height:1.8">'+t('about_desc')+'</p></div>';
+content.innerHTML=html;
+}
+
+function showPage(page,btnElement){
 currentPage=page;
-document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
-if(btn)btn.classList.add('active');
+const navItems=document.querySelectorAll('.nav-item');
+navItems.forEach(function(item){
+item.classList.remove('active');
+});
+if(btnElement){
+btnElement.classList.add('active');
+}else{
+const activeBtn=document.querySelector('.nav-item[data-page="'+page+'"]');
+if(activeBtn)activeBtn.classList.add('active');
+}
 if(page==='home')renderHome();
 else if(page==='places')renderPlaces();
 else if(page==='businesses')renderBusinesses();
 else if(page==='services')renderServices();
 }
-document.getElementById('langSelector').addEventListener('change',(e)=>{currentLang=e.target.value;applyTranslations();showPage(currentPage,document.querySelector('.nav-item.active'))});
+
+document.querySelectorAll('.nav-item').forEach(function(btn){
+btn.addEventListener('click',function(){
+const page=this.getAttribute('data-page');
+showPage(page,this);
+});
+});
+
+document.getElementById('langSelector').addEventListener('change',function(e){
+currentLang=e.target.value;
+applyTranslations();
+showPage(currentPage,null);
+});
+
 applyTranslations();
 renderHome();
 </script>
