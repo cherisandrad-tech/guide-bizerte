@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
+    <title>دليل بنزرت | Guide de Bizerte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --primary: #0066cc; --primary-dark: #004d99; --bg: #f8f9fa; --text: #1a1a1a; --text-light: #666; --border: #e0e0e0; --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 80px; }
+        .app-header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .logo { font-size: 1.2rem; font-weight: 700; }
+        .lang-selector { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; outline: none; }
+        .lang-selector option { background: var(--primary); color: white; }
+        .app-content { margin-top: 70px; padding: 16px; max-width: 800px; margin-left: auto; margin-right: auto; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: white; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; color: var(--text-light); padding: 8px 0; cursor: pointer; transition: 0.2s; background: none; border: none; }
+        .nav-item.active { color: var(--primary); font-weight: 700; }
+        .nav-icon { font-size: 1.5rem; margin-bottom: 2px; }
+        .card { background: white; border-radius: var(--radius); box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 16px; margin-bottom: 12px; transition: transform 0.2s; }
+        .card:active { transform: scale(0.98); }
+        .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: var(--primary); }
+        .card-desc { color: var(--text-light); font-size: 0.9rem; margin-bottom: 8px; }
+        .card-meta { display: flex; gap: 12px; font-size: 0.8rem; color: var(--text-light); flex-wrap: wrap; align-items: center; }
+        .hero { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 30px 20px; border-radius: var(--radius); margin-bottom: 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,102,204,0.2); }
+        .hero h2 { font-size: 1.5rem; margin-bottom: 8px; }
+        .hero p { opacity: 0.95; font-size: 0.95rem; }
+        .loader { text-align: center; padding: 40px; color: var(--text-light); font-size: 1.1rem; }
+        .section-title { font-size: 1.2rem; font-weight: 700; margin: 24px 0 14px; padding-right: 12px; border-right: 4px solid var(--primary); }
+        .empty { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .empty .icon { font-size: 3rem; margin-bottom: 10px; }
+        .badge { display: inline-block; background: #e6f0fa; color: var(--primary); padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .phone-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <h1 class="logo">🌊 <span id="appName">دليل بنزرت</span></h1>
+        <select class="lang-selector" id="langSelector">
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+        </select>
+    </header>
+    <main id="appContent" class="app-content">
+        <div class="loader">جاري التحميل...</div>
+    </main>
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('home', this)">
+            <span class="nav-icon">🏠</span><span data-i18n="home">الرئيسية</span>
+        </button>
+        <button class="nav-item" onclick="showPage('places', this)">
+            <span class="nav-icon">📍</span><span data-i18n="places">الأماكن</span>
+        </button>
+        <button class="nav-item" onclick="showPage('businesses', this)">
+            <span class="nav-icon">🏪</span><span data-i18n="businesses">المؤسسات</span>
+        </button>
+        <button class="nav-item" onclick="showPage('services', this)">
+            <span class="nav-icon">🌤️</span><span data-i18n="services">الخدمات</span>
+        </button>
+    </nav>
+    <script>
+        const SUPABASE_URL = 'https://oikfkjzmtwpvspqzxrzg.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_EIO_2YrO3G09_SpZtq7z8g_p5vTHa59';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let currentLang = 'ar';
+        let currentPage = 'home';
+        const translations = {
+            ar: { appName: "دليل بنزرت", home: "الرئيسية", places: "الأماكن", businesses: "المؤسسات", services: "الخدمات", hero_title: "باش نكتشفو مع بعضنا...", hero_sub: "جمال ما يوفاش - دليلك الشامل لولاية بنزرت", featured_places: "أماكن مميزة", featured_businesses: "مؤسسات مميزة", loading: "جاري التحميل...", no_data: "لا توجد بيانات حالياً", weather: "الطقس في بنزرت" },
+            fr: { appName: "Guide de Bizerte", home: "Accueil", places: "Lieux", businesses: "Entreprises", services: "Services", hero_title: "Découvrons ensemble...", hero_sub: "La beauté de Bizerte - Votre guide complet", featured_places: "Lieux remarquables", featured_businesses: "Entreprises", loading: "Chargement...", no_data: "Aucune donnée", weather: "Météo à Bizerte" },
+            en: { appName: "Guide of Bizerte", home: "Home", places: "Places", businesses: "Businesses", services: "Services", hero_title: "Let's discover together...", hero_sub: "The beauty of Bizerte - Your complete guide", featured_places: "Featured Places", featured_businesses: "Featured Businesses", loading: "Loading...", no_data: "No data", weather: "Weather in Bizerte" }
+        };
+        function t(key) { return translations[currentLang]?.[key] || key; }
+        function applyTranslations() {
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('appName').textContent = t('appName');
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+        }
+        async function loadPlaces(limit = 5) {
+            const { data, error } = await supabase.from('places').select('*').eq('status', 'approved').limit(limit);
+            if (error) { console.error(error); return []; }
+            return data || [];
+        }
+        async function loadBusinesses(limit = 5) {
+            const { data, error } = await supabase.from('businesses').select('*').eq('status', 'approved').limit(limit);
+            if (error) { console.error(error); return []; }
+            return data || [];
+        }
+        async function renderHome() {
+            const content = document.getElementById('appContent');
+            content.innerHTML = `<div class="loader">${t('loading')}</div>`;
+            const [places, businesses] = await Promise.all([loadPlaces(5), loadBusinesses(5)]);
+            let html = `<div class="hero"><h2>${t('hero_title')}</h2><p>${t('hero_sub')}</p></div>`;
+            if (places.length > 0) {
+                html += `<h3 class="section-title">${t('featured_places')}</h3>`;
+                places.forEach(p => { html += `<div class="card"><div class="card-title">${p.name}</div><div class="card-desc">${p.description || ''}</div><div class="card-meta"><span>📍 ${p.region || 'بنزرت'}</span><span class="badge">${p.category || 'عام'}</span></div></div>`; });
+            }
+            if (businesses.length > 0) {
+                html += `<h3 class="section-title">${t('featured_businesses')}</h3>`;
+                businesses.forEach(b => { html += `<div class="card"><div class="card-title">${b.name}</div><div class="card-desc">${b.description || ''}</div><div class="card-meta"><span>📍 ${b.region || 'بنزرت'}</span>${b.phone ? `<a href="tel:${b.phone}" class="phone-link">📞 ${b.phone}</a>` : ''}<span class="badge">${b.category || 'عام'}</span></div></div>`; });
+            }
+            if (places.length === 0 && businesses.length === 0) { html += `<div class="empty"><div class="icon">📭</div><p>${t('no_data')}</p></div>`; }
+            content.innerHTML = html;
+        }
+        async function renderPlaces() {
+            const content = document.getElementById('appContent');
+            content.innerHTML = `<div class="loader">${t('loading')}</div>`;
+            const places = await loadPlaces(50);
+            let html = `<h3 class="section-title">${t('places')}</h3>`;
+            if (places.length === 0) { html += `<div class="empty"><div class="icon">📍</div><p>${t('no_data')}</p></div>`; }
+            else { places.forEach(p => { html += `<div class="card"><div class="card-title">${p.name}</div><div class="card-desc">${p.description || ''}</div><div class="card-meta"><span>📍 ${p.region || 'بنزرت'}</span><span class="badge">${p.category || 'عام'}</span>${p.latitude && p.longitude ? `<a href="https://maps.google.com/?q=${p.latitude},${p.longitude}" target="_blank" class="phone-link">🗺️ خريطة</a>` : ''}</div></div>`; }); }
+            content.innerHTML = html;
+        }
+        async function renderBusinesses() {
+            const content = document.getElementById('appContent');
+            content.innerHTML = `<div class="loader">${t('loading')}</div>`;
+            const businesses = await loadBusinesses(50);
+            let html = `<h3 class="section-title">${t('businesses')}</h3>`;
+            if (businesses.length === 0) { html += `<div class="empty"><div class="icon">🏪</div><p>${t('no_data')}</p></div>`; }
+            else { businesses.forEach(b => { html += `<div class="card"><div class="card-title">${b.name}</div><div class="card-desc">${b.description || ''}</div><div class="card-meta"><span>📍 ${b.region || 'بنزرت'}</span>${b.phone ? `<a href="tel:${b.phone}" class="phone-link">📞 ${b.phone}</a>` : ''}<span class="badge">${b.category || 'عام'}</span></div></div>`; }); }
+            content.innerHTML = html;
+        }
+        async function renderServices() {
+            const content = document.getElementById('appContent');
+            content.innerHTML = `<div class="loader">${t('loading')}</div>`;
+            let weather = '--°C';
+            try { const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.28&longitude=9.87&current_weather=true'); const data = await res.json(); weather = Math.round(data.current_weather.temperature) + '°C'; } catch (e) { console.log(e); }
+            content.innerHTML = `<h3 class="section-title">${t('services')}</h3><div class="card" style="text-align:center;"><div style="font-size:3rem;">🌤️</div><h3 style="margin:10px 0;">${t('weather')}</h3><div style="font-size:2rem; font-weight:700; color:var(--primary);">${weather}</div></div><div class="card"><h3 style="margin-bottom:10px;">🌊 ولاية بنزرت</h3><p style="color:var(--text-light); line-height:1.8;">ولاية ساحلية في شمال تونس، تتميز بشواطئها الجميلة، وتاريخها العريق، وطبيعتها الخلابة. تضم مدنًا مثل بنزرت، رفراف، غار الملح، ماطر، ومنزل بورقيبة.</p></div>`;
+        }
+        function showPage(page, btn) {
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            if (page === 'home') renderHome();
+            else if (page === 'places') renderPlaces();
+            else if (page === 'businesses') renderBusinesses();
+            else if (page === 'services') renderServices();
+        }
+        document.getElementById('langSelector').addEventListener('change', (e) => { currentLang = e.target.value; applyTranslations(); showPage(currentPage, document.querySelector('.nav-item.active')); });
+        applyTranslations();
+        renderHome();
+    </script>
+</body>
+</html>
